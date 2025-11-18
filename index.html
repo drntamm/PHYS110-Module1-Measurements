@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 1: Fundamentals of Measurement</title>
+<style>
+    :root {
+        --primary: #2c3e50;
+        --accent: #3498db;
+        --light: #ecf0f1;
+        --success: #27ae60;
+        --danger: #c0392b;
+        --text: #333;
+    }
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        line-height: 1.6;
+        color: var(--text);
+        margin: 0;
+        padding: 0;
+        background-color: #f4f7f6;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden; /* Prevent body scroll, handle in slide */
+    }
+    
+    /* --- Header --- */
+    header {
+        background: var(--primary);
+        color: white;
+        padding: 1rem;
+        text-align: center;
+        flex-shrink: 0;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        z-index: 10;
+    }
+    header h1 { margin: 0; font-size: 1.8rem; }
+    header .subtitle { font-weight: 300; opacity: 0.9; font-size: 0.9rem; }
+
+    /* --- Slide Container --- */
+    .main-content {
+        flex-grow: 1;
+        position: relative;
+        overflow-y: auto;
+        padding: 1rem;
+        scroll-behavior: smooth;
+    }
+
+    .slide {
+        display: none; /* Hidden by default */
+        max-width: 1000px;
+        margin: 0 auto;
+        animation: fadeIn 0.5s ease-in-out;
+        padding-bottom: 80px; /* Space for nav bar */
+    }
+
+    .slide.active {
+        display: block;
+    }
+
+    @keyframes fadeIn {
+        from { opacity: 0; transform: translateY(10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* --- Navigation Bar --- */
+    .nav-bar {
+        background: white;
+        border-top: 1px solid #ddd;
+        padding: 1rem;
+        position: fixed;
+        bottom: 0;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 2rem;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        z-index: 100;
+    }
+
+    .nav-btn {
+        background: var(--primary);
+        color: white;
+        border: none;
+        padding: 10px 25px;
+        border-radius: 30px;
+        cursor: pointer;
+        font-weight: bold;
+        font-size: 1rem;
+        transition: all 0.2s;
+        min-width: 120px;
+    }
+
+    .nav-btn:hover:not(:disabled) { background: var(--accent); transform: translateY(-2px); }
+    .nav-btn:disabled { background: #ccc; cursor: not-allowed; opacity: 0.7; }
+
+    .progress-container {
+        display: flex;
+        gap: 5px;
+    }
+    .progress-dot {
+        width: 10px;
+        height: 10px;
+        background: #ddd;
+        border-radius: 50%;
+        transition: background 0.3s;
+    }
+    .progress-dot.active { background: var(--accent); transform: scale(1.2); }
+
+    /* --- Content Components --- */
+    .card {
+        background: white;
+        border-radius: 8px;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        padding: 2rem;
+        margin-bottom: 2rem;
+    }
+    h2 {
+        color: var(--primary);
+        border-bottom: 2px solid var(--accent);
+        padding-bottom: 0.5rem;
+        margin-top: 0;
+    }
+    .highlight-box {
+        background-color: #e8f6f3;
+        border-left: 5px solid var(--success);
+        padding: 1rem;
+        margin: 1rem 0;
+    }
+    .example-box {
+        background-color: #fef9e7;
+        border-left: 5px solid #f1c40f;
+        padding: 1rem;
+        margin: 1rem 0;
+    }
+    
+    /* Practice Problems Styling */
+    .problem-container {
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        background: #fff;
+    }
+    .problem-header {
+        font-weight: bold;
+        color: var(--primary);
+        margin-bottom: 10px;
+    }
+    .solution-btn {
+        background: transparent;
+        color: var(--accent);
+        border: 2px solid var(--accent);
+        padding: 5px 15px;
+        margin-top: 10px;
+        font-size: 0.9rem;
+    }
+    .solution-btn:hover { background: var(--accent); color: white; }
+    
+    .solution-content {
+        display: none;
+        margin-top: 15px;
+        padding: 15px;
+        background: #f8f9fa;
+        border-left: 4px solid var(--accent);
+    }
+    .solution-content.show { display: block; animation: slideDown 0.3s ease; }
+    
+    @keyframes slideDown {
+        from { opacity: 0; transform: translateY(-10px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Tables */
+    table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+    th { background-color: var(--primary); color: white; }
+
+    /* Interactive Elements */
+    .interactive-panel {
+        background: var(--light);
+        padding: 1.5rem;
+        border-radius: 8px;
+        border: 1px solid #bdc3c7;
+        margin-top: 1rem;
+    }
+    .controls { display: flex; gap: 1rem; margin-bottom: 1rem; flex-wrap: wrap; align-items: center; }
+    .control-group {
+        display: flex; flex-direction: column; gap: 5px;
+        background: white; padding: 10px; border-radius: 4px; border: 1px solid #ddd;
+    }
+    .action-btn {
+        background: var(--accent); color: white; border: none; padding: 10px 20px;
+        border-radius: 4px; cursor: pointer; font-size: 1rem; transition: background 0.3s;
+    }
+    .action-btn:hover { background: #2980b9; }
+    .action-btn.secondary { background: #7f8c8d; }
+    .action-btn.secondary:hover { background: #95a5a6; }
+    
+    input[type="number"], select { padding: 8px; border-radius: 4px; border: 1px solid #ccc; }
+    canvas { background: white; border: 1px solid #ccc; display: block; margin: 0 auto; }
+    .flex-row { display: flex; gap: 2rem; align-items: flex-start; }
+    
+    @media (max-width: 768px) {
+        .flex-row { flex-direction: column; }
+        .nav-bar { padding: 0.5rem; gap: 1rem; }
+        .nav-btn { padding: 8px 15px; min-width: auto; font-size: 0.9rem; }
+    }
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Module 1: Fundamentals of Measurement</h1>
+    <div class="subtitle">PHYS 01101-DL | Spring 2026 | Dr. Moses Ntam</div>
+</header>
+
+<div class="main-content" id="mainContainer">
+
+    <!-- SLIDE 1: SI UNITS -->
+    <div class="slide active" id="slide-0">
+        <section class="card">
+            <h2>1. The International System of Units (SI)</h2>
+            <p>Science requires a universal language. We use the <strong>SI System</strong> to ensure consistency across the globe. There are three fundamental base units you must memorize for mechanics.</p>
+            
+            <table>
+                <thead>
+                    <tr>
+                        <th>Quantity</th>
+                        <th>Unit Name</th>
+                        <th>Symbol</th>
+                        <th>Common Mistake</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Length</strong></td>
+                        <td>Meter</td>
+                        <td>m</td>
+                        <td>Confusing cm with m</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Mass</strong></td>
+                        <td>Kilogram</td>
+                        <td>kg</td>
+                        <td>Using grams (g) instead of kg</td>
+                    </tr>
+                    <tr>
+                        <td><strong>Time</strong></td>
+                        <td>Second</td>
+                        <td>s</td>
+                        <td>Using minutes or hours</td>
+                    </tr>
+                </tbody>
+            </table>
+    
+            <div class="interactive-panel">
+                <h3>⚡ SI Prefix Calculator</h3>
+                <p>Convert between standard prefixes instantly.</p>
+                <div class="controls">
+                    <input type="number" id="siInput" value="1" oninput="convertSI()">
+                    <select id="siFrom" onchange="convertSI()">
+                        <option value="1000">kilo- (k)</option>
+                        <option value="1" selected>Base Unit (m, g, s)</option>
+                        <option value="0.01">centi- (c)</option>
+                        <option value="0.001">milli- (m)</option>
+                    </select>
+                    <span>=</span>
+                    <span id="siResult" style="font-weight:bold; font-size:1.2rem; color:var(--accent);">1000</span>
+                    <select id="siTo" onchange="convertSI()">
+                        <option value="1000">kilo- (k)</option>
+                        <option value="1">Base Unit (m, g, s)</option>
+                        <option value="0.01">centi- (c)</option>
+                        <option value="0.001" selected>milli- (m)</option>
+                    </select>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- SLIDE 2: ACCURACY VS PRECISION -->
+    <div class="slide" id="slide-1">
+        <section class="card">
+            <h2>2. Accuracy vs. Precision</h2>
+            <p>In everyday language, these words mean the same thing. In physics, they are very different.</p>
+            <div class="flex-row">
+                <div style="flex: 1;">
+                    <ul>
+                        <li><strong>Accuracy:</strong> How close a measurement is to the <em>true value</em>. (Is it correct?)</li>
+                        <li><strong>Precision:</strong> How close a series of measurements are to <em>each other</em>. (Is it repeatable?)</li>
+                    </ul>
+                    <div class="example-box">
+                        <strong>Real World Analogy:</strong> <br>
+                        Think of a basketball player.
+                        <ul>
+                            <li>If they always hit the backboard in the exact same spot but never make a basket, they are <strong>Precise</strong> but not Accurate.</li>
+                            <li>If they make the basket (swish) every time, they are both <strong>Accurate and Precise</strong>.</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="interactive-panel" style="flex: 1; text-align:center;">
+                    <h3>🎯 Target Simulation</h3>
+                    <canvas id="targetCanvas" width="300" height="300"></canvas>
+                    <div class="controls" style="justify-content: center; margin-top:10px;">
+                        <label>Scatter (Precision): <input type="range" id="precisionRange" min="0" max="100" value="10"></label>
+                    </div>
+                    <div class="controls" style="justify-content: center;">
+                        <label>Offset (Accuracy): <input type="range" id="accuracyRange" min="0" max="100" value="10"></label>
+                    </div>
+                    <button class="action-btn" onclick="fireShots()">Fire 5 Shots</button>
+                    <p id="targetFeedback" style="font-style:italic;"></p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- SLIDE 3: DIMENSIONAL ANALYSIS -->
+    <div class="slide" id="slide-2">
+        <section class="card">
+            <h2>3. Dimensional Analysis (Unit Conversion)</h2>
+            <p>To convert units, we multiply by "conversion factors" that equal 1. This technique ensures units cancel out algebraically.</p>
+            
+            <div class="example-box">
+                <strong>Worked Example:</strong> Convert <strong>72 km/h</strong> to <strong>m/s</strong>.<br>
+                <em>Facts:</em> 1 km = 1000 m, 1 hr = 3600 s.
+                <br><br>
+                <!-- HTML Fraction Representation -->
+                <div style="font-family: 'Times New Roman', serif; font-size: 1.2rem; display: flex; align-items: center; flex-wrap: wrap; gap: 5px;">
+                    <span>Speed = </span>
+                    <div style="display: inline-block; text-align: center; vertical-align: middle;">
+                        <div style="border-bottom: 1px solid black; padding: 0 5px;">72 km</div>
+                        <div>1 hr</div>
+                    </div>
+                    <span>&times;</span>
+                    <div style="display: inline-block; text-align: center; vertical-align: middle;">
+                        <div style="border-bottom: 1px solid black; padding: 0 5px;">1000 m</div>
+                        <div>1 km</div>
+                    </div>
+                    <span>&times;</span>
+                    <div style="display: inline-block; text-align: center; vertical-align: middle;">
+                        <div style="border-bottom: 1px solid black; padding: 0 5px;">1 hr</div>
+                        <div>3600 s</div>
+                    </div>
+                </div>
+                <br>
+                <div style="font-family: 'Times New Roman', serif; font-size: 1.2rem; display: flex; align-items: center; flex-wrap: wrap; gap: 5px;">
+                    <span>= </span>
+                    <div style="display: inline-block; text-align: center; vertical-align: middle;">
+                        <div style="border-bottom: 1px solid black; padding: 0 5px;">72 &times; 1000</div>
+                        <div>3600</div>
+                    </div>
+                    <span> m/s = <strong>20 m/s</strong></span>
+                </div>
+            </div>
+    
+            <div class="interactive-panel">
+                <h3>🧮 Velocity Converter</h3>
+                <div class="controls">
+                    <label>Enter Speed: <input type="number" id="speedInput" value="72"></label>
+                    <select id="speedUnit">
+                        <option value="kmh">km/h</option>
+                        <option value="mph">mph</option>
+                    </select>
+                    <button class="action-btn" onclick="convertSpeed()">Convert to SI (m/s)</button>
+                </div>
+                <div id="speedOutput" class="highlight-box" style="display:none;">
+                    Result: <span id="speedResult"></span> m/s
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- SLIDE 4: KINEMATICS LAB -->
+    <div class="slide" id="slide-3">
+        <section class="card">
+            <h2>4. Interpreting Graphical Data: The Kinematics Lab</h2>
+            <p>A Position vs. Time graph visualizes motion. The <strong>Slope</strong> represents <strong>Velocity</strong>.</p>
+            <ul>
+                <li><strong>Positive Slope:</strong> Moving in the positive direction (Right).</li>
+                <li><strong>Negative Slope:</strong> Moving in the negative direction (Left).</li>
+                <li><strong>Zero Slope (Horizontal):</strong> Object is at rest.</li>
+            </ul>
+            <p style="text-align:center; font-size: 1.2em; background: #fff; padding: 10px; border-radius: 4px; border: 1px solid #ddd;">
+                <strong>Equation of Motion:</strong> <i>x</i>(<i>t</i>) = <i>x</i><sub>0</sub> + <i>v</i> &cdot; <i>t</i>
+            </p>
+    
+            <div class="interactive-panel">
+                <h3>📈 Motion Simulator</h3>
+                <p>Adjust Initial Position (<i>x</i><sub>0</sub>) and Velocity (<i>v</i>). Press <strong>Run</strong> to see the object move on the track while the graph plots.</p>
+                
+                <div class="controls" style="justify-content: space-between;">
+                    <div class="control-group">
+                        <label><strong>Initial Position (<i>x</i><sub>0</sub>):</strong> <span id="posVal">0</span> m</label>
+                        <input type="range" id="initPosRange" min="-50" max="50" step="5" value="0" oninput="updateSimInputs()">
+                    </div>
+                    <div class="control-group">
+                        <label><strong>Velocity (<i>v</i>):</strong> <span id="velVal">2</span> m/s</label>
+                        <input type="range" id="velRange" min="-10" max="10" step="1" value="2" oninput="updateSimInputs()">
+                    </div>
+                    <div style="display:flex; gap:10px;">
+                        <button class="action-btn" onclick="startAnimation()">▶ Run</button>
+                        <button class="action-btn secondary" onclick="resetAnimation()">↺ Reset</button>
+                    </div>
+                </div>
+    
+                <div style="display: flex; flex-direction: column; gap: 1rem; width: 100%;">
+                    <!-- GRAPH CANVAS -->
+                    <div style="text-align:center;"><strong>Position vs. Time Graph</strong></div>
+                    <canvas id="graphCanvas" width="500" height="300"></canvas>
+                    
+                    <!-- WORLD VIEW CANVAS -->
+                    <div style="text-align:center; margin-top:10px;"><strong>World View (1D Track)</strong></div>
+                    <canvas id="worldCanvas" width="500" height="100" style="background:#f9f9f9; border-top: 5px solid #333;"></canvas>
+                </div>
+                
+                <div id="simStats" class="highlight-box" style="text-align:center;">
+                    Time: <strong>0.0s</strong> | Position: <strong>0.0m</strong>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- SLIDE 5: PRACTICE PROBLEMS -->
+    <div class="slide" id="slide-4">
+        <section class="card">
+            <h2>5. Practice & Solutions</h2>
+            <p>Test your understanding of Module 1 concepts. Try to solve these on paper first!</p>
+
+            <!-- Problem 1 -->
+            <div class="problem-container">
+                <div class="problem-header">Problem 1: Unit Conversion</div>
+                <p>A computer processor executes a task in <strong>4,500 microseconds (&mu;s)</strong>. Express this time in <strong>milliseconds (ms)</strong> and <strong>seconds (s)</strong>.</p>
+                
+                <button class="action-btn solution-btn" onclick="toggleSolution('sol1')">Show Solution</button>
+                <div id="sol1" class="solution-content">
+                    <strong>Step 1: Identify Prefixes</strong><br>
+                    Micro (&mu;) = \(10^{-6}\)<br>
+                    Milli (m) = \(10^{-3}\)<br><br>
+                    
+                    <strong>Step 2: Convert to Base Unit (Seconds)</strong><br>
+                    4,500 &mu;s = 4,500 &times; \(10^{-6}\) s = <strong>0.0045 s</strong><br><br>
+                    
+                    <strong>Step 3: Convert Seconds to Milliseconds</strong><br>
+                    0.0045 s &times; \(\frac{1000 \text{ ms}}{1 \text{ s}}\) = <strong>4.5 ms</strong>
+                </div>
+            </div>
+
+            <!-- Problem 2 -->
+            <div class="problem-container">
+                <div class="problem-header">Problem 2: Interpretation</div>
+                <p>A student measures the density of a pure gold block (True value = 19.3 g/cm³) four times. Their results are: 14.1, 14.2, 14.0, 14.1 g/cm³. Describe these results in terms of accuracy and precision.</p>
+                
+                <button class="action-btn solution-btn" onclick="toggleSolution('sol2')">Show Solution</button>
+                <div id="sol2" class="solution-content">
+                    <strong>Precision: HIGH</strong><br>
+                    The values (14.0 - 14.2) are very close to each other. The experimental technique is consistent.<br><br>
+                    <strong>Accuracy: LOW</strong><br>
+                    The average value (~14.1) is far from the true value (19.3). There is likely a <em>Systematic Error</em> in the instrument or method.
+                </div>
+            </div>
+
+            <!-- Problem 3 -->
+            <div class="problem-container">
+                <div class="problem-header">Problem 3: Kinematics Graph</div>
+                <p>An object starts at position <strong>x = 5m</strong>. It moves with a constant velocity of <strong>-3 m/s</strong>. What is its position after 4 seconds?</p>
+                
+                <button class="action-btn solution-btn" onclick="toggleSolution('sol3')">Show Solution</button>
+                <div id="sol3" class="solution-content">
+                    <strong>Given:</strong><br>
+                    \(x_0 = 5 \text{ m}\)<br>
+                    \(v = -3 \text{ m/s}\)<br>
+                    \(t = 4 \text{ s}\)<br><br>
+                    
+                    <strong>Equation:</strong><br>
+                    \(x(t) = x_0 + v \cdot t\)<br><br>
+                    
+                    <strong>Calculation:</strong><br>
+                    \(x(4) = 5 + (-3)(4)\)<br>
+                    \(x(4) = 5 - 12\)<br>
+                    \(x(4) = \textbf{-7 m}\)
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem; color: #666;">
+                End of Module 1. Great work!
+            </div>
+        </section>
+    </div>
+
+</div>
+
+<!-- NAVIGATION BAR -->
+<div class="nav-bar">
+    <button class="nav-btn" id="prevBtn" onclick="changeSlide(-1)">Previous</button>
+    <div class="progress-container" id="progressDots">
+        <!-- Dots generated by JS -->
+    </div>
+    <button class="nav-btn" id="nextBtn" onclick="changeSlide(1)">Next</button>
+</div>
+
+<script>
+    // --- NAVIGATION LOGIC ---
+    var currentSlide = 0;
+    var slides = document.querySelectorAll('.slide');
+    var totalSlides = slides.length;
+    
+    function initNav() {
+        const dotsContainer = document.getElementById('progressDots');
+        dotsContainer.innerHTML = '';
+        for(let i=0; i<totalSlides; i++) {
+            let dot = document.createElement('div');
+            dot.className = 'progress-dot';
+            if(i === 0) dot.classList.add('active');
+            dotsContainer.appendChild(dot);
+        }
+        updateButtons();
+    }
+
+    function changeSlide(direction) {
+        // Hide current
+        slides[currentSlide].classList.remove('active');
+        document.querySelectorAll('.progress-dot')[currentSlide].classList.remove('active');
+        
+        // Calculate new index
+        currentSlide += direction;
+        
+        // Bounds check
+        if(currentSlide < 0) currentSlide = 0;
+        if(currentSlide >= totalSlides) currentSlide = totalSlides - 1;
+        
+        // Show new
+        slides[currentSlide].classList.add('active');
+        document.querySelectorAll('.progress-dot')[currentSlide].classList.add('active');
+        
+        // Scroll top
+        document.getElementById('mainContainer').scrollTop = 0;
+        
+        updateButtons();
+        
+        // Trigger simulator redraws if we landed on specific slides
+        if(currentSlide === 1) { // Accuracy/Precision
+            setTimeout(drawTarget, 100);
+        }
+        if(currentSlide === 3) { // Kinematics
+            setTimeout(() => {
+                drawStaticGraph();
+                drawWorld(simState.x0 + (simState.v * simState.t));
+            }, 100);
+        }
+    }
+
+    function updateButtons() {
+        document.getElementById('prevBtn').disabled = (currentSlide === 0);
+        document.getElementById('nextBtn').disabled = (currentSlide === totalSlides - 1);
+    }
+
+    // --- PRACTICE SOLUTIONS LOGIC ---
+    function toggleSolution(id) {
+        const el = document.getElementById(id);
+        const btn = el.previousElementSibling;
+        if(el.classList.contains('show')) {
+            el.classList.remove('show');
+            btn.innerText = "Show Solution";
+        } else {
+            el.classList.add('show');
+            btn.innerText = "Hide Solution";
+        }
+    }
+
+    // --- SIMULATION LOGIC (Preserved from previous version) ---
+
+    // SI Converter
+    function convertSI() {
+        const val = parseFloat(document.getElementById('siInput').value);
+        const from = parseFloat(document.getElementById('siFrom').value);
+        const to = parseFloat(document.getElementById('siTo').value);
+        const baseVal = val * from;
+        const result = baseVal / to;
+        document.getElementById('siResult').innerText = Number.isInteger(result) ? result : result.toFixed(4);
+    }
+
+    // Target Logic
+    var tCanvas = document.getElementById('targetCanvas');
+    var tCtx = tCanvas.getContext('2d');
+    
+    function drawTarget() {
+        tCtx.clearRect(0, 0, 300, 300);
+        const center = 150;
+        const colors = ['white', 'black', 'blue', 'red', 'yellow'];
+        for(let i=5; i>0; i--) {
+            tCtx.beginPath();
+            tCtx.arc(center, center, i*25, 0, Math.PI*2);
+            tCtx.fillStyle = colors[i-1];
+            tCtx.fill();
+            tCtx.stroke();
+        }
+    }
+
+    function fireShots() {
+        drawTarget();
+        const spread = parseInt(document.getElementById('precisionRange').value);
+        const offset = parseInt(document.getElementById('accuracyRange').value);
+        const offsetAngle = Math.random() * Math.PI * 2;
+        const groupCenterX = 150 + (offset * Math.cos(offsetAngle));
+        const groupCenterY = 150 + (offset * Math.sin(offsetAngle));
+
+        for(let i=0; i<5; i++) {
+            const r = Math.random() * spread;
+            const theta = Math.random() * Math.PI * 2;
+            const x = groupCenterX + r * Math.cos(theta);
+            const y = groupCenterY + r * Math.sin(theta);
+
+            tCtx.beginPath();
+            tCtx.arc(x, y, 4, 0, Math.PI*2);
+            tCtx.fillStyle = '#2ecc71';
+            tCtx.strokeStyle = 'black';
+            tCtx.fill();
+            tCtx.stroke();
+        }
+
+        let feedback = "";
+        if(offset < 20 && spread < 20) feedback = "High Accuracy, High Precision (Excellent!)";
+        else if(offset > 40 && spread < 20) feedback = "Low Accuracy, High Precision (Systematic Error)";
+        else if(offset < 20 && spread > 50) feedback = "High Accuracy, Low Precision (Inconsistent)";
+        else feedback = "Low Accuracy, Low Precision (Poor Data)";
+        document.getElementById('targetFeedback').innerText = feedback;
+    }
+
+    // Speed Converter
+    function convertSpeed() {
+        const val = parseFloat(document.getElementById('speedInput').value);
+        const unit = document.getElementById('speedUnit').value;
+        let result = 0;
+        if(unit === 'kmh') result = val / 3.6;
+        else result = val * 0.44704;
+        document.getElementById('speedOutput').style.display = 'block';
+        document.getElementById('speedResult').innerText = result.toFixed(2);
+    }
+
+    // Kinematics Simulation
+    var gCanvas = document.getElementById('graphCanvas');
+    var gCtx = gCanvas.getContext('2d');
+    var wCanvas = document.getElementById('worldCanvas');
+    var wCtx = wCanvas.getContext('2d');
+
+    var simState = { t: 0, running: false, x0: 0, v: 2, animationId: null };
+    var T_MAX = 10, POS_MAX = 100, PADDING = 40;
+    var W = gCanvas.width, H = gCanvas.height;
+    var scaleX = (W - 2*PADDING) / T_MAX; 
+    var scaleY = (H - 2*PADDING) / (POS_MAX * 2);
+
+    function updateSimInputs() {
+        if(simState.running) return;
+        simState.x0 = parseFloat(document.getElementById('initPosRange').value);
+        simState.v = parseFloat(document.getElementById('velRange').value);
+        document.getElementById('posVal').innerText = simState.x0;
+        document.getElementById('velVal').innerText = simState.v;
+        drawStaticGraph();
+        drawWorld(simState.x0);
+    }
+
+    function drawStaticGraph() {
+        gCtx.clearRect(0,0,W,H);
+        const originX = PADDING;
+        const originY = H / 2;
+
+        gCtx.strokeStyle = "#aaa"; gCtx.lineWidth = 1; gCtx.font = "12px Arial"; gCtx.fillStyle = "#666";
+
+        // Axes
+        gCtx.beginPath(); gCtx.moveTo(originX, originY); gCtx.lineTo(W - PADDING, originY); gCtx.stroke(); // X
+        gCtx.beginPath(); gCtx.moveTo(originX, PADDING); gCtx.lineTo(originX, H - PADDING); gCtx.stroke(); // Y
+        
+        // Ticks
+        for(let t=0; t<=T_MAX; t+=1) {
+            const x = originX + t * scaleX;
+            gCtx.beginPath(); gCtx.moveTo(x, originY-3); gCtx.lineTo(x, originY+3); gCtx.stroke();
+            gCtx.fillText(t, x-3, originY + 15);
+        }
+        for(let p=-100; p<=100; p+=50) {
+            if(p===0) continue;
+            const y = originY - (p * scaleY);
+            gCtx.beginPath(); gCtx.moveTo(originX-3, y); gCtx.lineTo(originX+3, y); gCtx.stroke();
+            gCtx.fillText(p, originX - 30, y+4);
+        }
+
+        // Line
+        gCtx.strokeStyle = "#3498db"; gCtx.lineWidth = 2; gCtx.beginPath();
+        let startY = originY - (simState.x0 * scaleY);
+        gCtx.moveTo(originX, startY);
+        let finalPos = simState.x0 + (simState.v * 10);
+        let endY = originY - (finalPos * scaleY);
+        endY = Math.max(PADDING, Math.min(H-PADDING, endY));
+        gCtx.lineTo(originX + (10 * scaleX), endY);
+        gCtx.stroke();
+    }
+
+    function drawWorld(currentPos) {
+        wCtx.clearRect(0,0,500,100);
+        const centerY = 50;
+        wCtx.strokeStyle = "#333"; wCtx.lineWidth = 2; 
+        wCtx.beginPath(); wCtx.moveTo(0, centerY); wCtx.lineTo(500, centerY); wCtx.stroke();
+
+        const trackScale = 2.5; const trackOriginX = 250;
+        for(let m=-80; m<=80; m+=20) {
+            let tx = trackOriginX + (m * trackScale);
+            wCtx.beginPath(); wCtx.moveTo(tx, centerY-5); wCtx.lineTo(tx, centerY+5); wCtx.stroke();
+            wCtx.fillStyle = "#999"; wCtx.font = "10px Arial"; wCtx.fillText(m + "m", tx-10, centerY+20);
+        }
+
+        let objX = trackOriginX + (currentPos * trackScale);
+        wCtx.fillStyle = "#e74c3c"; wCtx.fillRect(objX - 10, centerY - 15, 20, 15);
+        wCtx.fillStyle = "black";
+        wCtx.beginPath(); wCtx.arc(objX-6, centerY, 3, 0, 2*Math.PI); wCtx.fill();
+        wCtx.beginPath(); wCtx.arc(objX+6, centerY, 3, 0, 2*Math.PI); wCtx.fill();
+    }
+
+    function drawFrame() {
+        drawStaticGraph();
+        const originX = PADDING; const originY = H / 2;
+        let currentPos = simState.x0 + (simState.v * simState.t);
+        
+        let gx = originX + (simState.t * scaleX);
+        let gy = originY - (currentPos * scaleY);
+        if (gy < PADDING) gy = PADDING; if (gy > H - PADDING) gy = H - PADDING;
+
+        gCtx.fillStyle = "#e74c3c"; gCtx.beginPath(); gCtx.arc(gx, gy, 6, 0, 2*Math.PI); gCtx.fill();
+        drawWorld(currentPos);
+        document.getElementById('simStats').innerHTML = `Time: <strong>${simState.t.toFixed(1)}s</strong> | Position: <strong>${currentPos.toFixed(1)}m</strong>`;
+    }
+
+    function loop() {
+        if(!simState.running) return;
+        simState.t += 0.05;
+        if(simState.t >= T_MAX) { simState.t = T_MAX; simState.running = false; }
+        drawFrame();
+        if(simState.running) simState.animationId = requestAnimationFrame(loop);
+    }
+
+    function startAnimation() {
+        if(simState.running) return;
+        if(simState.t >= T_MAX) simState.t = 0;
+        simState.running = true;
+        loop();
+    }
+
+    function resetAnimation() {
+        simState.running = false; cancelAnimationFrame(simState.animationId);
+        simState.t = 0; 
+        simState.x0 = parseFloat(document.getElementById('initPosRange').value);
+        simState.v = parseFloat(document.getElementById('velRange').value);
+        drawFrame();
+    }
+
+    // Initial Setup
+    initNav();
+    drawTarget();
+    drawStaticGraph();
+    drawWorld(0);
+
+</script>
+<script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+</body>
+</html>
